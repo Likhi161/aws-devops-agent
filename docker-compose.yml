@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    container_name: aws-copilot-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - AWS_REGION=ap-south-1
+      - DYNAMODB_TABLE_NAME=ChatHistory
+      # To test locally without EC2 instance profile, uncomment and add credentials:
+      # - AWS_ACCESS_KEY_ID=your_key
+      # - AWS_SECRET_ACCESS_KEY=your_secret
+    restart: always
+
+  frontend:
+    build: ./frontend
+    container_name: aws-copilot-frontend
+    ports:
+      - "3000:80"
+    restart: always
+
+  nginx:
+    image: nginx:latest
+    container_name: aws-copilot-nginx
+    ports:
+      - "80:80"
+      # - "443:443" # For HTTPS
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+    depends_on:
+      - backend
+      - frontend
+    restart: always
